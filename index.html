@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MCAT Flash</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#334155;--surface3:#475569;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --blue:#3b82f6;--blue-dark:#1d4ed8;
+  --green:#22c55e;--orange:#f97316;--red:#ef4444;--yellow:#eab308;
+  --purple:#a855f7;--teal:#14b8a6;
+  --radius:16px;--radius-sm:10px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.active{display:flex}
+
+/* SCROLL AREA */
+.scroll{overflow-y:auto;flex:1;padding:16px 16px 0;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* TYPOGRAPHY */
+h1{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{line-height:1.6;color:var(--text2)}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.header-title{font-size:22px;font-weight:800}
+.streak-badge{background:var(--surface2);border-radius:20px;padding:6px 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+
+/* BOTTOM NAV */
+.bottom-nav{display:flex;background:var(--surface);border-top:1px solid var(--surface2);padding:0 0 env(safe-area-inset-bottom,0)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;border:none;background:none;color:var(--text3);font-size:10px;font-weight:600;cursor:pointer;transition:color .15s;gap:4px;min-height:56px}
+.nav-btn.active{color:var(--blue)}
+.nav-btn svg{width:22px;height:22px}
+
+/* CARDS GRID */
+.card-grid{display:grid;gap:10px;margin-bottom:16px}
+.topic-card{background:var(--surface);border-radius:var(--radius-sm);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border:2px solid transparent;transition:all .15s;active:scale(.98)}
+.topic-card:active{background:var(--surface2)}
+.topic-card .left{display:flex;align-items:center;gap:12px}
+.topic-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.topic-name{font-size:15px;font-weight:600}
+.topic-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.topic-count{font-size:13px;color:var(--text3);font-weight:600;white-space:nowrap}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat-box{background:var(--surface);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat-num{font-size:24px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--text3);margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--radius-sm);font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;min-height:52px;padding:0 20px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--blue);color:#fff;width:100%}
+.btn-secondary{background:var(--surface2);color:var(--text);width:100%}
+.btn-sm{min-height:40px;font-size:14px;padding:0 16px;border-radius:8px}
+
+/* SECTION HEADER */
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.section-hd h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3)}
+
+/* PROGRESS BAR */
+.progress-wrap{padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--surface2)}
+.progress-bar-bg{background:var(--surface2);border-radius:99px;height:6px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:99px;background:var(--blue);transition:width .3s ease}
+.progress-info{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text3)}
+
+/* STUDY SCREEN */
+.study-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--surface2)}
+.back-btn{width:40px;height:40px;border-radius:50%;background:var(--surface2);border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.study-topic{font-size:14px;font-weight:600;color:var(--text2);flex:1;text-align:center}
+.card-counter{font-size:14px;font-weight:700;color:var(--text3)}
+
+/* CARD */
+.card-area{flex:1;display:flex;align-items:center;justify-content:center;padding:20px 16px;overflow:hidden}
+.card-outer{width:100%;max-width:420px;perspective:1000px;cursor:pointer}
+.card-inner{position:relative;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.4,0,.2,1);width:100%}
+.card-inner.flipped{transform:rotateY(180deg)}
+.card-face{background:var(--surface);border-radius:var(--radius);padding:28px 24px;min-height:260px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card-back{position:absolute;top:0;left:0;width:100%;transform:rotateY(180deg);background:var(--surface)}
+.card-subject-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;opacity:.7}
+.card-question{font-size:19px;font-weight:600;line-height:1.5;text-align:center}
+.card-tap-hint{margin-top:20px;font-size:13px;color:var(--text3);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+.card-answer{font-size:16px;font-weight:600;line-height:1.55;margin-bottom:0}
+.card-answer-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px}
+
+/* GRADE BUTTONS */
+.grade-area{padding:16px;display:flex;gap:10px;background:var(--surface);border-top:1px solid var(--surface2)}
+.grade-btn{flex:1;min-height:56px;border-radius:var(--radius-sm);border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.grade-btn:active{transform:scale(.95)}
+.grade-btn .grade-icon{font-size:20px}
+.grade-miss{background:#7f1d1d;color:#fca5a5}
+.grade-almost{background:#78350f;color:#fcd34d}
+.grade-got{background:#14532d;color:#86efac}
+
+/* RESULTS SCREEN */
+.results-content{flex:1;padding:24px 16px;overflow-y:auto;display:flex;flex-direction:column;align-items:center}
+.results-emoji{font-size:64px;margin-bottom:16px}
+.results-title{font-size:28px;font-weight:800;margin-bottom:8px;text-align:center}
+.results-sub{font-size:16px;color:var(--text2);text-align:center;margin-bottom:28px}
+.results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-bottom:24px}
+.result-box{background:var(--surface);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.result-num{font-size:32px;font-weight:800}
+.result-label{font-size:12px;font-weight:600;color:var(--text3);margin-top:4px}
+.results-btns{display:flex;flex-direction:column;gap:10px;width:100%}
+
+/* TOPICS SCREEN */
+.filter-row{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{background:var(--surface);border:none;color:var(--text2);border-radius:20px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s}
+.filter-chip.active{background:var(--blue);color:#fff}
+
+/* STATS SCREEN */
+.stats-section{margin-bottom:20px}
+.stats-section h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:10px}
+.topic-progress-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.topic-progress-name{font-size:14px;font-weight:600;width:140px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic-progress-bar-bg{flex:1;background:var(--surface2);border-radius:99px;height:8px;overflow:hidden}
+.topic-progress-bar-fill{height:100%;border-radius:99px;transition:width .4s}
+.topic-progress-pct{font-size:12px;color:var(--text3);width:32px;text-align:right;font-weight:600}
+
+/* SUBJECT PILLS */
+.physics-color{color:#60a5fa}
+.psychsoc-color{color:#34d399}
+.physics-bg{background:#1e3a5f}
+.psychsoc-bg{background:#064e3b}
+
+/* MISC */
+.divider{height:1px;background:var(--surface2);margin:12px 0}
+.empty-state{text-align:center;padding:40px 24px;color:var(--text3)}
+.empty-state-icon{font-size:48px;margin-bottom:12px}
+.empty-state h3{font-size:18px;color:var(--text2);margin-bottom:6px}
+.spinner{width:40px;height:40px;border:3px solid var(--surface2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:40px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* SESSION SELECT SCREEN */
+.session-option{background:var(--surface);border-radius:var(--radius);padding:18px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.session-option:active{border-color:var(--blue)}
+.session-option h3{font-size:17px;font-weight:700;margin-bottom:4px}
+.session-option p{font-size:14px;color:var(--text3)}
+.session-option .so-icon{font-size:28px;margin-bottom:8px}
+
+/* CARD DIFFICULTY INDICATOR */
+.difficulty-dots{display:flex;gap:4px;margin-top:12px;justify-content:center}
+.difficulty-dot{width:8px;height:8px;border-radius:50%;background:var(--surface2)}
+.difficulty-dot.active{background:var(--orange)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ========== HOME SCREEN ========== -->
+<div id="screen-home" class="screen active">
+  <div class="header">
+    <div class="header-title">MCAT Flash ⚡</div>
+    <div class="streak-badge" id="streak-badge">🔥 <span id="streak-count">0</span></div>
+  </div>
+  <div class="scroll">
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-due" style="color:var(--orange)">0</div>
+        <div class="stat-label">Due</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-learned" style="color:var(--green)">0</div>
+        <div class="stat-label">Learned</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total" style="color:var(--blue)">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <button class="btn btn-primary" id="btn-study-due" onclick="startDueSession()">Study Due Cards</button>
+    </div>
+    <div style="margin-bottom:20px">
+      <button class="btn btn-secondary" onclick="startAllSession()">Study All (Mixed)</button>
+    </div>
+
+    <div class="section-hd"><h2>By Topic</h2></div>
+    <div class="card-grid" id="topic-list"></div>
+    <div style="height:16px"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" onclick="showScreen('topics')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Topics
+    </button>
+    <button class="nav-btn" onclick="showScreen('stats')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Stats
+    </button>
+  </nav>
+</div>
+
+<!-- ========== TOPICS SCREEN ========== -->
+<div id="screen-topics" class="screen">
+  <div class="header">
+    <div class="header-title">Topics</div>
+  </div>
+  <div class="filter-row" id="subject-filters">
+    <button class="filter-chip active" onclick="filterTopics('all',this)">All</button>
+    <button class="filter-chip" onclick="filterTopics('Physics',this)">Physics</button>
+    <button class="filter-chip" onclick="filterTopics('Psych & Soc',this)">Psych & Soc</button>
+  </div>
+  <div class="scroll" style="padding-top:0">
+    <div class="card-grid" id="topics-full-list"></div>
+    <div style="height:16px"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn active" onclick="showScreen('topics')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Topics
+    </button>
+    <button class="nav-btn" onclick="showScreen('stats')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Stats
+    </button>
+  </nav>
+</div>
+
+<!-- ========== STATS SCREEN ========== -->
+<div id="screen-stats" class="screen">
+  <div class="header">
+    <div class="header-title">Stats</div>
+  </div>
+  <div class="scroll">
+    <div class="stats-section">
+      <h3>Overview</h3>
+      <div class="stats-row" style="margin-bottom:0">
+        <div class="stat-box">
+          <div class="stat-num" id="s-streak" style="color:var(--orange)">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="s-sessions" style="color:var(--blue)">0</div>
+          <div class="stat-label">Sessions</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="s-reviewed" style="color:var(--green)">0</div>
+          <div class="stat-label">Reviewed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-section">
+      <h3>Topic Mastery</h3>
+      <div id="topic-mastery-list"></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <button class="btn btn-secondary" style="font-size:14px;color:var(--red)" onclick="confirmReset()">Reset All Progress</button>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" onclick="showScreen('topics')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+      Topics
+    </button>
+    <button class="nav-btn active" onclick="showScreen('stats')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      Stats
+    </button>
+  </nav>
+</div>
+
+<!-- ========== STUDY SCREEN ========== -->
+<div id="screen-study" class="screen">
+  <div class="study-header">
+    <button class="back-btn" onclick="exitSession()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="study-topic" id="study-topic-label">Study</div>
+    <div class="card-counter" id="card-counter">1/20</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-info">
+      <span id="prog-got">✓ 0</span>
+      <span id="prog-almost">~ 0</span>
+      <span id="prog-miss">✗ 0</span>
+    </div>
+  </div>
+  <div class="card-area" id="card-area" onclick="flipCard()">
+    <div class="card-outer">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face">
+          <div class="card-subject-tag" id="card-tag"></div>
+          <div class="card-question" id="card-question"></div>
+          <div class="card-tap-hint">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+            Tap to reveal
+          </div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-answer-label">Answer</div>
+          <div class="card-answer" id="card-answer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grade-area" id="grade-area" style="display:none">
+    <button class="grade-btn grade-miss" onclick="gradeCard(0)">
+      <span class="grade-icon">✗</span>Missed
+    </button>
+    <button class="grade-btn grade-almost" onclick="gradeCard(3)">
+      <span class="grade-icon">~</span>Almost
+    </button>
+    <button class="grade-btn grade-got" onclick="gradeCard(5)">
+      <span class="grade-icon">✓</span>Got It
+    </button>
+  </div>
+</div>
+
+<!-- ========== RESULTS SCREEN ========== -->
+<div id="screen-results" class="screen">
+  <div class="results-content">
+    <div class="results-emoji" id="results-emoji">🎉</div>
+    <div class="results-title" id="results-title">Session Done!</div>
+    <div class="results-sub" id="results-sub"></div>
+    <div class="results-grid">
+      <div class="result-box">
+        <div class="result-num" id="r-got" style="color:var(--green)">0</div>
+        <div class="result-label">Got It</div>
+      </div>
+      <div class="result-box">
+        <div class="result-num" id="r-almost" style="color:var(--yellow)">0</div>
+        <div class="result-label">Almost</div>
+      </div>
+      <div class="result-box">
+        <div class="result-num" id="r-miss" style="color:var(--red)">0</div>
+        <div class="result-label">Missed</div>
+      </div>
+    </div>
+    <div class="results-btns">
+      <button class="btn btn-primary" onclick="startDueSession()">Study Due Again</button>
+      <button class="btn btn-secondary" onclick="showScreen('home')">Back to Home</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// =========================================================
+// CARD DATA
+// =========================================================
+const CARDS = [
+// ---- PHYSICS: NEWTON'S LAWS ----
+{id:'phy001',q:"What does Newton's 1st Law state? What is it also called?",a:"Objects at rest stay at rest, and objects in motion stay in motion, unless acted upon by an outside force. This is the law of inertia.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy002',q:"State Newton's 2nd Law. Give the formula and units.",a:"F = ma. The acceleration of an object is proportional to the force applied and inversely proportional to its mass. Force is measured in Newtons (N = kg·m/s²).",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy003',q:"What does Newton's 3rd Law state?",a:"To every action there is an equal and opposite reaction. If A exerts force on B, B exerts an equal force back on A in the opposite direction.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy004',q:"What happens when force is applied AT the center of mass vs. AWAY from it?",a:"At center of mass → object moves without rotating (translates). Away from center of mass → object rotates around the center of mass.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy005',q:"What is torque? Give the formula, units, and sign convention.",a:"Torque (τ) = F × d. The twisting force that causes rotation, measured from pivot point. Units: N·m (Joules). Clockwise = negative, Counterclockwise = positive.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy006',q:"What is tension? How do you resolve a tension problem on a frictionless pulley?",a:"Force exerted on an object by a string/wire. In a pulley: the vertical component of T = T·sin(θ), horizontal = T·cos(θ). Set up ΣF = ma for each direction.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy007',q:"For an object on an inclined plane (angle θ), what are the force components parallel and perpendicular to the surface?",a:"Parallel to slope (down): F‖ = mg·sin(θ). Perpendicular to slope: F⊥ = mg·cos(θ). If θ=0, all force is perpendicular; if θ=90°, all is parallel.",topic:"Newton's Laws",subject:"Physics"},
+{id:'phy008',q:"What is static friction vs. kinetic friction? Formulas?",a:"Static friction: 0 ≤ f_s ≤ μ_s·N (acts on resting objects, varies up to max). Kinetic friction: f_k = μ_k·N (constant, acts on sliding objects). μ_s > μ_k always.",topic:"Newton's Laws",subject:"Physics"},
+
+// ---- PHYSICS: WORK & ENERGY ----
+{id:'phy009',q:"What is the formula for work? What if the force is at an angle?",a:"W = F·d (force × displacement). If force is at angle θ: W = F·d·cos(θ). Units: Joules (J = N·m). Work is zero if force is perpendicular to motion (θ=90°).",topic:"Work & Energy",subject:"Physics"},
+{id:'phy010',q:"What is kinetic energy? What is the work-energy theorem?",a:"KE = ½mv². Work-Energy Theorem: W_net = ΔKE = ½mv_f² − ½mv_i². Net work done on an object equals its change in kinetic energy.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy011',q:"State the Law of Conservation of Energy. Formula?",a:"PE_i + KE_i = PE_f + KE_f. Total mechanical energy is conserved when only conservative forces act. Gravity converts PE ↔ KE without loss.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy012',q:"What is gravitational potential energy? What is the formula?",a:"PE = mgh. Energy stored due to height above a reference point. m = mass (kg), g = 9.8 m/s², h = height (m). Units: Joules.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy013',q:"What is power? Give two formulas and the units.",a:"Power = rate of doing work. P = W/Δt or P = F·v·cos(θ). Units: Watts (W = J/s). A stronger person lifts the same weight faster → more power.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy014',q:"What is Hooke's Law? What is the elastic PE stored in a spring?",a:"F = -kx (restoring force proportional to displacement; negative = opposes displacement). Elastic PE = ½kx². k = spring constant (N/m), x = compression/extension.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy015',q:"What is the difference between conservative and non-conservative forces? Give examples.",a:"Conservative: work done is path-independent (gravity, spring). You can assign PE to these. Non-conservative: work depends on path (friction, air resistance). They dissipate energy as heat.",topic:"Work & Energy",subject:"Physics"},
+{id:'phy016',q:"A 60 N box is pushed 5 m up a 30° ramp. How much work is done against gravity?",a:"Height gained = 5·sin(30°) = 2.5 m. W_gravity = mgh = 60 × 2.5 = 150 J. (Alternatively: W = F·d·cos(60°) = 60 × 5 × 0.5 = 150 J).",topic:"Work & Energy",subject:"Physics"},
+
+// ---- PHYSICS: MOMENTUM ----
+{id:'phy017',q:"What is linear momentum? What is the impulse-momentum theorem?",a:"p = mv (momentum = mass × velocity, vector). Impulse J = F·Δt = Δp. A large force over short time (or small force over long time) can produce same impulse.",topic:"Momentum",subject:"Physics"},
+{id:'phy018',q:"State the law of conservation of momentum. When does it apply?",a:"Total momentum is conserved in the absence of external forces: p_i = p_f. Applies to collisions. Always conserved; kinetic energy only conserved in elastic collisions.",topic:"Momentum",subject:"Physics"},
+{id:'phy019',q:"Elastic vs. inelastic collision — what is conserved in each?",a:"Elastic: both momentum AND kinetic energy conserved (billiard balls). Inelastic: only momentum conserved, KE lost as heat/sound. Perfectly inelastic: objects stick together.",topic:"Momentum",subject:"Physics"},
+
+// ---- PHYSICS: FLUIDS & PRESSURE ----
+{id:'phy020',q:"What is Pascal's Principle? What is the hydraulic press equation?",a:"A pressure change at any point in an enclosed fluid is transmitted equally throughout. F₁/A₁ = F₂/A₂ (pressure = F/A is equal). Smaller area → larger force on bigger piston.",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy021',q:"What is pressure at depth h in a fluid? What is the formula?",a:"P = ρgh (density × g × depth). Pressure increases linearly with depth. Also P_gauge = P_abs − P_atm. In blood vessels: pressure = ρgh above heart level.",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy022',q:"What is Archimedes' Principle? Give the formula for buoyant force.",a:"Any object submerged in a fluid experiences a buoyant force = weight of fluid displaced. F_buoy = ρ_fluid × V_submerged × g. Object floats when F_buoy ≥ object's weight.",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy023',q:"What is the continuity equation for fluids? What does it mean physically?",a:"A₁v₁ = A₂v₂ (Flux = Av = constant). Flow rate is conserved. Where the pipe narrows, velocity must increase to maintain the same volume flow rate per second.",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy024',q:"State Bernoulli's equation and what it represents.",a:"P₁ + ρgh₁ + ½ρv₁² = P₂ + ρgh₂ + ½ρv₂². Conservation of energy per unit volume for ideal fluid. High velocity → low pressure (Venturi effect); high height → low pressure.",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy025',q:"What is the Venturi effect? What is the Pitot tube?",a:"Venturi: in a narrowed pipe, velocity ↑ and pressure ↓ (from Bernoulli). Pitot tube: measures fluid velocity using stagnation pressure (where velocity = 0): V = √(2ΔP/ρ).",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy026',q:"What is Poiseuille's Law? Why does radius matter so much?",a:"Q = πr⁴ΔP / (8ηL). Flow rate ∝ r⁴. Doubling radius → 16× flow rate. Small radius changes (vasoconstriction) have huge effects on blood flow (clinical relevance!).",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy027',q:"What is surface tension? What is the difference between cohesion and adhesion?",a:"Surface tension = result of cohesion (attraction between same-type molecules). Adhesion = attraction between liquid molecules and a different substance (causes capillary action, water climbing in a plant).",topic:"Fluids & Pressure",subject:"Physics"},
+{id:'phy028',q:"How does blood vessel resistance relate to radius and length? Clinical relevance?",a:"R = 8ηL / (πr⁴). Resistance ∝ 1/r⁴. Arterioles (small radius) are key regulators of blood pressure via vasoconstriction/vasodilation. Total resistance: arteries in parallel reduces overall R.",topic:"Fluids & Pressure",subject:"Physics"},
+
+// ---- PHYSICS: WAVES & SOUND ----
+{id:'phy029',q:"What is the relationship between frequency, period, wavelength, and wave speed?",a:"f = 1/T (frequency = 1/period). v = fλ (speed = frequency × wavelength). Speed of sound in air ≈ 343 m/s. Sound is a longitudinal wave.",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy030',q:"What is the decibel scale? Formula? What is 0 dB?",a:"β = 10·log₁₀(I/I₀). I₀ = 10⁻¹² W/m² (threshold of hearing). Every 10 dB increase = 10× intensity. 60 dB (conversation) is 10⁶× threshold.",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy031',q:"Why does sound intensity decrease with distance? By what factor for double the distance?",a:"Intensity ∝ 1/r² (inverse square law — sound spreads over sphere surface). Double the distance → ¼ the intensity → ~6 dB decrease. Also some energy lost as thermal energy (attenuation).",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy032',q:"What is a standing wave? Give the wavelength formulas for open-open and closed-open tubes.",a:"Wave that appears stationary (nodes and antinodes). Open-open: λₙ = 2L/n (all harmonics, n=1,2,3...). Closed-open: λₙ = 4L/n (odd harmonics only, n=1,3,5...).",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy033',q:"What is the Doppler effect? When is frequency higher vs. lower?",a:"Perceived frequency shifts when source/observer moves. Moving toward each other → higher frequency. Moving apart → lower frequency. f_obs = f_s × (v±v_obs)/(v∓v_s). Used in ultrasound imaging.",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy034',q:"What is ultrasonic imaging? Why use high frequency sound?",a:"Uses sound waves with f > 20,000 Hz. High frequency = short wavelength = less diffraction → waves don't spread out as much = better image resolution.",topic:"Waves & Sound",subject:"Physics"},
+{id:'phy035',q:"What is the speed of sound in different media? Key formula?",a:"v = √(B/ρ) where B = bulk modulus (stiffness) and ρ = density. Stiffer medium → faster. Denser medium → slower. Sound travels faster in solids > liquids > gases.",topic:"Waves & Sound",subject:"Physics"},
+
+// ---- PHYSICS: ELECTRICITY & CIRCUITS ----
+{id:'phy036',q:"What is Coulomb's Law? Give the formula and constant.",a:"F = kQ₁Q₂/d². Electrostatic force ∝ product of charges, inversely ∝ distance squared. k = 9×10⁹ N·m²/C². Like charges repel, opposite charges attract.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy037',q:"What is an electric field? How is it defined and calculated?",a:"E = force per unit positive test charge. E = kQ/r². Units: N/C. Field points away from positive charges, toward negative. E = V/d for uniform field.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy038',q:"What is electric potential (voltage)? How does it differ from electric potential energy?",a:"V = kQ/r (potential energy per unit charge). Units: Volts. U_E = QV (potential energy = charge × voltage). Analogous to gravitational field vs. PE (g vs. mgh).",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy039',q:"State Ohm's Law. What is resistance and what affects it?",a:"V = IR. Resistance R = ρL/A (resistivity × length / cross-sectional area). Units: Ohms (Ω). More length → more R; wider wire → less R. Ohm's Law: P = IV = I²R = V²/R.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy040',q:"How do resistors combine in series vs. parallel?",a:"Series: R_tot = R₁+R₂+R₃ (add). Current same everywhere; voltage splits. Parallel: 1/R_tot = 1/R₁+1/R₂ (inverse sum). Voltage same across each; current splits by resistance.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy041',q:"What is a capacitor? Basic formulas for capacitance and energy stored.",a:"Stores charge on two separated plates. C = Q/V (Farads). C = εA/d (ε = permittivity, A = area, d = separation). Energy stored: E_cap = ½QV = ½CV².",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy042',q:"How do capacitors combine in series vs. parallel?",a:"Series: 1/C_tot = 1/C₁+1/C₂ (like parallel resistors). Parallel: C_tot = C₁+C₂ (like series resistors). Mnemonic: Capacitors and resistors combine the OPPOSITE way.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy043',q:"What is a dielectric? How does it affect capacitance?",a:"Non-conducting material placed between capacitor plates. Aligns dipoles to reduce voltage → increases capacitance: C = KC₀ (K = dielectric constant ≥ 1). Also allows more charge to be stored.",topic:"Electricity & Circuits",subject:"Physics"},
+{id:'phy044',q:"What is the law of conservation of charge?",a:"Net charge is constant — cannot create or destroy charge, only transfer it. When two charged particles combine, total charge = algebraic sum. Applied in circuits and electrolysis.",topic:"Electricity & Circuits",subject:"Physics"},
+
+// ---- PHYSICS: MAGNETISM & ELECTROCHEMISTRY ----
+{id:'phy045',q:"What is the force on a moving charge in a magnetic field? What path results?",a:"F = QvB·sin(θ), direction by right-hand rule (for positive charges). Force ⊥ velocity → circular path. r = mv/(qB). This underlies cyclotrons and MRI.",topic:"Magnetism",subject:"Physics"},
+{id:'phy046',q:"What is a galvanic/voltaic cell? What happens at anode vs. cathode?",a:"Spontaneous redox reaction generates electricity. Anode: oxidation (loses electrons, negative electrode). Cathode: reduction (gains electrons, positive electrode). Zn → Cu example: Zn oxidized, Cu²⁺ reduced.",topic:"Magnetism",subject:"Physics"},
+{id:'phy047',q:"What is the formula connecting Gibbs free energy and cell potential?",a:"ΔG° = -nFE°. n = moles of electrons transferred, F = Faraday's constant (96,500 C/mol), E° = standard cell potential. Spontaneous reaction: ΔG° < 0, E° > 0.",topic:"Magnetism",subject:"Physics"},
+{id:'phy048',q:"What is the Nernst equation? When is it used?",a:"E = E° - (0.0592/n)·log Q (at 25°C). Used to calculate cell potential under non-standard conditions (non-standard concentrations, temp). At equilibrium: E = 0, Q = K_eq.",topic:"Magnetism",subject:"Physics"},
+{id:'phy049',q:"What is an electrolytic cell? How does it differ from a galvanic cell?",a:"Uses external electrical current to drive a non-spontaneous reaction (electrolysis). Galvanic = spontaneous reaction → electricity. Electrolytic = electricity → non-spontaneous reaction. I = q/t.",topic:"Magnetism",subject:"Physics"},
+{id:'phy050',q:"What is photon energy? Formula and constant.",a:"E = hf. h = Planck's constant = 6.626×10⁻³⁴ J·s. f = frequency. Higher frequency = higher energy. Photoelectric effect: light deposits discrete packets (photons) of energy.",topic:"Magnetism",subject:"Physics"},
+
+// ---- PHYSICS: OPTICS & LIGHT ----
+{id:'phy051',q:"What is the thin lens equation? Define each variable.",a:"1/f = 1/d_o + 1/d_i. f = focal length (+convex, -concave), d_o = object distance (always +), d_i = image distance (+real/inverted, -virtual/upright). Power of lens P = 1/f (diopters).",topic:"Optics & Light",subject:"Physics"},
+{id:'phy052',q:"What is magnification? When is the image upright vs. inverted?",a:"M = -d_i/d_o = h_i/h_o. M > 0 → upright (virtual). M < 0 → inverted (real). |M| > 1 → enlarged; |M| < 1 → reduced.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy053',q:"For a convex lens: describe the image when object is beyond 2F, at 2F, between F and 2F, and inside F.",a:"Beyond 2F: real, inverted, smaller. At 2F: real, inverted, same size. Between F and 2F: real, inverted, enlarged. Inside F: virtual, upright, enlarged (magnifying glass).",topic:"Optics & Light",subject:"Physics"},
+{id:'phy054',q:"State Snell's Law. What happens when light enters a denser medium?",a:"n₁sin(θ₁) = n₂sin(θ₂). n = c/v (index of refraction). Entering denser medium (higher n): bends toward normal (angle decreases). Entering less dense medium: bends away from normal.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy055',q:"What is total internal reflection? What is the critical angle formula?",a:"When light travels from slow→fast medium (n₁>n₂) at angle ≥ critical angle, all light reflects internally. θ_c = sin⁻¹(n₂/n₁). Used in fiber optics and endoscopes.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy056',q:"What is the electromagnetic spectrum in order (low→high frequency)? Memory trick?",a:"Radio, Microwave, Infrared, Visible (red 780nm→violet 400nm), UV, X-ray, Gamma. Mnemonic: 'Roy Men In Viagra Underwear X-ray Gummy'. Higher frequency = higher energy = more dangerous.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy057',q:"What is constructive vs. destructive interference in Young's double slit?",a:"Constructive (bright): path difference = mλ (m = 0, 1, 2...). Destructive (dark): path difference = (m+½)λ. Formula: mλ = d·sin(θ). Wavelength must be close to slit spacing.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy058',q:"What is thin film interference? When does a phase shift occur?",a:"Reflected light from top and bottom of thin film interferes. Phase shift (π shift) occurs when reflecting off a medium with HIGHER refractive index. Condition for constructive/destructive depends on number of shifts.",topic:"Optics & Light",subject:"Physics"},
+{id:'phy059',q:"What causes dispersion? What is polarization of light?",a:"Dispersion: index of refraction varies with wavelength → prism separates white light into colors. Polarization: light oscillates in one plane. Polarizers block light not aligned to polarization axis.",topic:"Optics & Light",subject:"Physics"},
+
+// ---- PHYSICS: THERMODYNAMICS ----
+{id:'phy060',q:"What is the ideal gas law? What are standard conditions (STP)?",a:"PV = nRT. P in atm, V in liters, n = moles, R = 0.0821 L·atm/mol·K, T in Kelvin (K = °C + 273). STP: 273 K, 1 atm; 1 mole occupies 22.4 L.",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy061',q:"What are Boyle's Law, Charles' Law, and Avogadro's Law?",a:"Boyle's: P₁V₁ = P₂V₂ (constant T — pressure ∝ 1/volume). Charles': V₁/T₁ = V₂/T₂ (constant P — volume ∝ temperature). Avogadro's: equal volumes at same T,P have equal # of molecules.",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy062',q:"What does the Van der Waals equation correct for vs. the ideal gas law?",a:"[P + a(n/V)²][V − nb] = nRT. 'a' corrects for intermolecular attractions (actual pressure < ideal). 'b' corrects for molecular volume (actual volume > ideal).",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy063',q:"What is the average kinetic energy of an ideal gas molecule?",a:"KE = (3/2)k_B·T per molecule, or (3/2)RT per mole. Depends ONLY on temperature. Boltzmann constant k_B = 1.38×10⁻²³ J/K. This is why temperature IS average KE.",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy064',q:"What is the first law of thermodynamics? Define each term.",a:"ΔU = Q - W. ΔU = change in internal energy. Q = heat added to system (+in, -out). W = work done BY system (+expansion, -compression). Energy is conserved.",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy065',q:"What is heat capacity at constant volume (Cv) vs. constant pressure (Cp) for an ideal monatomic gas?",a:"Cv = (3/2)R ≈ 12.5 J/mol·K. Cp = (5/2)R ≈ 20.8 J/mol·K. Cp > Cv because at constant pressure, gas also does PV work when heated. Cp - Cv = R.",topic:"Thermodynamics",subject:"Physics"},
+{id:'phy066',q:"What is partial pressure? What is Dalton's Law?",a:"Partial pressure of a gas = mole fraction × total pressure. P_i = (n_i/n_total) × P_total. Dalton's Law: P_total = P₁ + P₂ + P₃... Total pressure = sum of partial pressures.",topic:"Thermodynamics",subject:"Physics"},
+
+// ---- PSYCH: DEVELOPMENT ----
+{id:'psy001',q:"What are Freud's 5 stages of psychosexual development in order? Mnemonic?",a:"Oral (0-1y), Anal (1-3y), Phallic (3-6y), Latency (6-12y), Genital (12+y). Mnemonic: 'Old Age People Love Grapefruits'. Fixation at any stage causes lasting effects.",topic:"Development",subject:"Psych & Soc"},
+{id:'psy002',q:"What are the adult fixations for each Freud stage?",a:"Oral: smoking, nail-biting, overeating. Anal: orderliness/messiness. Phallic: sexual dysfunction. Latency: N/A (social skills). Genital: 'mentally healthy' (full sexual maturity).",topic:"Development",subject:"Psych & Soc"},
+{id:'psy003',q:"What is the Oedipus complex? The Electra complex?",a:"Oedipus (boys, phallic stage): desire for mother, view father as rival. Electra (girls): desire to replace the mother. Both resolved by identifying with the same-sex parent.",topic:"Development",subject:"Psych & Soc"},
+{id:'psy004',q:"What is the key insight of Erikson's psychosocial theory vs. Freud's?",a:"Erikson: emphasizes role of culture & society; development is LIFELONG (not just childhood). Freud: development only in childhood, driven by sexual energy (libido).",topic:"Development",subject:"Psych & Soc"},
+{id:'psy005',q:"List Erikson's 8 stages: crisis, virtue, and negative outcome for each.",a:"1:Trust vs Mistrust→Hope/Fear. 2:Autonomy vs Shame→Will/Lack self-esteem. 3:Initiative vs Guilt→Purpose/Inadequacy. 4:Industry vs Inferiority→Competence/Inferior. 5:Identity vs Confusion→Fidelity/Rebellion. 6:Intimacy vs Isolation→Love/Unhappy. 7:Generativity vs Stagnation→Care/Unproductive. 8:Integrity vs Despair→Wisdom/Dissatisfied.",topic:"Development",subject:"Psych & Soc"},
+{id:'psy006',q:"What are Piaget's 4 stages? Key development in each?",a:"Sensorimotor (0-2): object permanence. Preoperational (2-7): symbolic thinking, egocentric. Concrete Operational (7-11): conservation, logical thinking. Formal Operational (12+): abstract reasoning, hypothetical thinking. Mnemonic: SPCF.",topic:"Development",subject:"Psych & Soc"},
+{id:'psy007',q:"What is conservation in Piaget's theory? Which stage does it develop?",a:"Understanding that quantity stays the same despite changes in shape/appearance (e.g., water poured into a tall thin glass is same volume as in a short wide glass). Develops in Concrete Operational stage (7-11y).",topic:"Development",subject:"Psych & Soc"},
+{id:'psy008',q:"What is Maslow's Hierarchy of Needs (bottom to top)? Key rule?",a:"Physiological → Safety → Love/Belonging → Esteem → Self-actualization. Must satisfy lower levels before higher ones can be pursued. Self-actualization = reaching full potential.",topic:"Development",subject:"Psych & Soc"},
+{id:'psy009',q:"What is object permanence? What stage does it develop? What happens without it?",a:"Understanding that objects continue to exist even when not visible. Develops in sensorimotor stage (~8-12 months). Without it: baby acts as if object ceases to exist when hidden.",topic:"Development",subject:"Psych & Soc"},
+
+// ---- PSYCH: IDENTITY & SELF ----
+{id:'psy010',q:"What are the 3 components of self-concept (Carl Rogers)?",a:"Self-image (how we see ourselves — behaviors), Self-esteem (how we value ourselves — feelings), Ideal self (what we aspire to be — goals). Incongruence between these = psychological distress.",topic:"Identity & Self",subject:"Psych & Soc"},
+{id:'psy011',q:"What is the social identity process? Three steps?",a:"Categorization (placing yourself in groups by age, gender, career). Identification (placing yourself WITHIN the group). Comparison (comparing your group favorably to others to boost self-esteem).",topic:"Identity & Self",subject:"Psych & Soc"},
+{id:'psy012',q:"What are the 3 types of self in impression management?",a:"Authentic self (who we actually are), Ideal self (who we want to be), Tactical self (who we present/market ourselves as to others). Strategies: self-disclosure, managing appearance, ingratiation, altering action.",topic:"Identity & Self",subject:"Psych & Soc"},
+{id:'psy013',q:"What factors affect interpersonal attraction? Which is most important?",a:"Similarity, self-disclosure, reciprocity (they like us back), and proximity (most important — just being near someone increases attraction). 'Silly Sally Relieved a Present' = Similarity, Self-disclosure, Reciprocity, Proximity.",topic:"Identity & Self",subject:"Psych & Soc"},
+
+// ---- PSYCH: SENSATION & PERCEPTION ----
+{id:'psy014',q:"Walk through the phototransduction cascade for a rod cell.",a:"Light hits rhodopsin (retinal changes shape) → transducin activated → PDE breaks cGMP → cGMP→GMP → Na⁺ channels CLOSE → hyperpolarization → rod turns OFF → bipolar cell → ganglion cell → optic nerve → brain.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy015',q:"Rods vs. cones: location, photopigment, function, and recovery time.",a:"Rods: periphery, rhodopsin, 20× more numerous, B&W vision, slow recovery (why you can't see color in dim light). Cones: fovea (center), photopsin, color vision, fast recovery.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy016',q:"What is the fovea? What is the blind spot?",a:"Fovea = center of retina; all cones, highest visual acuity; dimple allows direct light access. Blind spot = where optic nerve leaves the retina; no photoreceptors there; brain fills it in.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy017',q:"How does the cochlea distinguish different sound frequencies?",a:"Basilar tuning: hair cells at the BASE of the cochlea respond to HIGH frequencies; hair cells at the APEX respond to LOW frequencies. Mapped to primary auditory cortex (tonotopical mapping).",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy018',q:"What is proprioception vs. kinesthesia?",a:"Proprioception = sense of self in space (where your body parts are). Spindle receptors in muscles sense stretch. Kinesthesia = sense of body MOVEMENT. Golgi tendon organs sense muscle tension.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy019',q:"What are Aδ, Aβ, and C nerve fibers? How do they differ?",a:"Aδ fibers: fast, small diameter, myelinated → sharp initial pain (fast pain). Aβ fibers: medium diameter, myelinated → touch/pressure. C fibers: slow, small diameter, NO myelin → burning/chronic/dull pain.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy020',q:"What are the 5 basic tastes and where are they detected?",a:"Bitter, Salty, Sweet, Sour, Umami (glutamate). Detected by specialized taste buds in papillae on the tongue (fungiform, foliate, circumvallate). Each sends axonal projections to gustatory cortex.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy021',q:"How does olfaction work? What kind of receptors are smell receptors?",a:"Odorant molecules bind olfactory epithelium → Olfactory bulb → brain. Receptors are G-protein coupled receptors (GPCRs) → cascade → depolarize cell → action potential. Each receptor specific to one molecule type.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy022',q:"What is the somatosensory homunculus?",a:"A 'map' in the brain's somatosensory cortex where each location corresponds to a body part. Most sensitive body areas (lips, hands, tongue) have the LARGEST cortical representation, not the largest body area.",topic:"Sensation & Perception",subject:"Psych & Soc"},
+{id:'psy023',q:"What are the three feature detection pathways?",a:"Color → parvocellular pathway (RG/B cones). Form/shape → parvocellular pathway (spatial resolution). Motion → magnocellular pathway (temporal resolution). All 3 can process simultaneously (parallel processing).",topic:"Sensation & Perception",subject:"Psych & Soc"},
+
+// ---- PSYCH: SLEEP & CONSCIOUSNESS ----
+{id:'psy024',q:"What are the 4 sleep stages and their EEG characteristics?",a:"N1: theta waves, hypnagogic hallucinations, hypnic jerks. N2: sleep spindles + K-complexes. N3: delta waves (slow wave sleep), sleepwalking occurs here. REM: paradoxical sleep (active brain, paralyzed body), vivid dreaming. Cycle: ~90 min.",topic:"Sleep & Consciousness",subject:"Psych & Soc"},
+{id:'psy025',q:"What is REM sleep? What happens to the body during REM?",a:"Rapid Eye Movement sleep. Brain is very active (similar to waking). Body is paralyzed (to prevent acting out dreams). Most vivid dreaming occurs. Increases as night progresses.",topic:"Sleep & Consciousness",subject:"Psych & Soc"},
+{id:'psy026',q:"What is Freud's dream theory? What is the Activation-Synthesis Hypothesis?",a:"Freud: dreams = unconscious thoughts/desires. Manifest content (what happens) vs. Latent content (hidden meaning). Activation-Synthesis: brain randomly fires during REM; frontal cortex makes sense of it — no inherent meaning.",topic:"Sleep & Consciousness",subject:"Psych & Soc"},
+{id:'psy027',q:"What is insomnia vs. narcolepsy vs. sleep apnea?",a:"Insomnia: persistent trouble falling/staying asleep (drugs, therapy, lifestyle). Narcolepsy: spontaneous sleepiness fits (~5 min, possibly genetic, neurotransmitter issue). Sleep apnea: obstructive (airway blocked, 15+ events/hr) or central (brain stops signal).",topic:"Sleep & Consciousness",subject:"Psych & Soc"},
+{id:'psy028',q:"What is sleep walking? During which sleep stage does it occur?",a:"Sleepwalking (somnambulism) occurs during N3 (slow wave/delta) sleep. More frequent in children. Person has no memory of it. Despite being 'up', they are not conscious.",topic:"Sleep & Consciousness",subject:"Psych & Soc"},
+
+// ---- PSYCH: COGNITION & INTELLIGENCE ----
+{id:'psy029',q:"What are the 4 main theories of intelligence?",a:"(1) General intelligence / g-factor (Spearman). (2) Primary Mental Abilities — 7 factors (Thurstone). (3) Multiple Intelligences (Gardner — 8+ types). (4) Triarchic Theory (Sternberg — analytic, creative, practical).",topic:"Cognition & Intelligence",subject:"Psych & Soc"},
+{id:'psy030',q:"What is the Sapir-Whorf Hypothesis? Strong vs. weak versions?",a:"Language relativity: language influences thought. Weak: language has some influence on thought (we accept this). Strong (linguistic determinism): language DETERMINES how we think (largely rejected). Vygotsky: language and thought develop interdependently.",topic:"Cognition & Intelligence",subject:"Psych & Soc"},
+{id:'psy031',q:"What are the components of the limbic system and their functions?",a:"Hippocampus (memory formation). Amygdala (emotion, fear, fight-or-flight). Hypothalamus (hunger, satiety, mating, autonomic control). Thalamus (sensory relay, connects to prefrontal cortex). Left hemisphere = positive/sociable. Right = negative/isolative.",topic:"Cognition & Intelligence",subject:"Psych & Soc"},
+{id:'psy032',q:"What is the autonomic nervous system's role in emotion? Sympathetic vs. parasympathetic?",a:"Sympathetic (fight-or-flight): ↑HR, ↑BP, dilate pupils, ↑epinephrine, ↓digestion. Parasympathetic (rest-and-digest): ↓HR, ↓BP, constrict pupils, ↑digestion, salivation. Limbic system activates sympathetic via hypothalamus.",topic:"Cognition & Intelligence",subject:"Psych & Soc"},
+
+// ---- PSYCH: DRUGS & NEUROSCIENCE ----
+{id:'psy033',q:"What are the 4 categories of psychoactive drugs? What does each do to the CNS?",a:"Depressants: ↓HR, BP, processing (barbiturates, benzos, alcohol). Stimulants: ↑HR, BP, alertness (caffeine, amphetamines, cocaine). Hallucinogens: distorted perception (LSD, mushrooms, PCP, ecstasy). Opiates: ↓HR, BP, analgesia (morphine, heroin, oxycodone).",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+{id:'psy034',q:"How does cocaine work? How does MDMA (ecstasy) work?",a:"Cocaine: blocks reuptake of dopamine, serotonin, norepinephrine → more in synapse → intense euphoria + addiction. MDMA: triggers release of dopamine, serotonin, norepinephrine (massive dump → depletion).",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+{id:'psy035',q:"What is the reward pathway of the brain? Key structures?",a:"Dopamine produced in ventral tegmental area (VTA) → travels to nucleus accumbens (motor functions), prefrontal cortex (planning), amygdala (emotion), hippocampus (memory). The mesolimbic pathway. All addictive drugs increase dopamine here.",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+{id:'psy036',q:"What is drug tolerance? What is withdrawal?",a:"Tolerance: brain adjusts to drug (receptor down-regulation) → need more drug for same effect. Withdrawal: removing the drug causes opposite symptoms (depressant withdrawal = hyperexcitability/seizures). Substance use disorder = misuse + withdrawal + interference with life.",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+{id:'psy037',q:"How do benzodiazepines work? What neurotransmitter do they target?",a:"Benzos bind GABA-A receptors → open Cl⁻ channels → hyperpolarize cell → ↓ neural activity. GABA = main inhibitory neurotransmitter. Benzos enhance GABA effect → anxiety reduction, anticonvulsant, sedation.",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+{id:'psy038',q:"What are Parkinson's disease hallmarks and treatment?",a:"Bradykinesia (slow movement), resting tremor, pill-rolling tremor, masked facies, cogwheel rigidity (muscle), common symptom depression. Caused by ↓ dopamine in substantia nigra (basal ganglia). Treat with L-DOPA (dopamine precursor).",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+
+// ---- PSYCH: SOCIAL PSYCHOLOGY ----
+{id:'psy039',q:"What is attribution theory? Dispositional vs. situational attributions?",a:"Theory of how people explain others' behavior. Dispositional: attribute behavior to person's character/personality. Situational: attribute to external circumstances/environment. We use consistency, distinctiveness, and consensus to decide which.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy040',q:"What is the fundamental attribution error? Actor-observer bias? Self-serving bias?",a:"FAE: overestimate dispositional and underestimate situational factors for OTHERS. Actor-observer: attribute OWN behavior to situation, OTHERS' to character. Self-serving: successes → internal, failures → external.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy041',q:"What is cognitive dissonance? Example?",a:"Psychological discomfort when behavior conflicts with beliefs. Ex: smoking despite knowing it's harmful. Resolve by changing attitude ('I'll quit soon'), behavior (quit), or rationalizing ('I'm too stressed to quit now').",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy042',q:"What is the elaboration likelihood model? Central vs. peripheral route?",a:"Central route: deep processing → thoughtful, argument-based persuasion → durable attitude change (motivated, capable). Peripheral route: heuristics, attractiveness, authority → superficial change (not engaged). Central route = stronger, more lasting change.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy043',q:"What is the difference between stereotyping, prejudice, and discrimination?",a:"Stereotyping = cognitive (placing people in categories based on group). Prejudice = affective (irrational positive/negative attitude toward a group). Discrimination = behavioral (actions based on prejudice). CAB = Cognitive, Affective, Behavioral.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy044',q:"What is stereotype threat? What is the self-fulfilling prophecy?",a:"Stereotype threat: fear of confirming a negative stereotype leads to decreased performance. Self-fulfilling prophecy: stereotyped expectations → behavior changes to match expectation. Both show stereotypes harm performance.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy045',q:"What is the just-world phenomenon? What is social stigma vs. self-stigma?",a:"Just-world: people believe they get what they deserve (poor = lazy). Social stigma: extreme dislike based on differences from society. Self-stigma: internalizing the stigma toward yourself.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy046',q:"What is conformity? Three types?",a:"Matching attitudes/beliefs to group norms. Types: (1) Normative influence (fit in, fear rejection). (2) Informational influence (look to group for correct behavior). (3) Identification (publicly conform but privately maintain own beliefs).",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy047',q:"What is compliance? Foot-in-the-door vs. door-in-the-face vs. lowball techniques?",a:"Compliance = change due to direct request (no authority). Foot-in-door: small request first → bigger later. Door-in-face: big request first (rejected) → smaller real request. Lowball: agree to deal, then raise the cost.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy048',q:"What is obedience? What did Milgram's experiment show?",a:"Obedience = changing behavior due to authority figure's direct request. Milgram: ~65% of participants administered max 450V shocks to strangers when ordered by authority. Proximity of authority and victim both mattered.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy049',q:"What is social facilitation vs. social loafing vs. deindividuation?",a:"Facilitation: perform better on well-learned tasks in presence of others (worse on new tasks). Loafing: less effort in groups than alone (responsibility diffused). Deindividuation: lose self-awareness in groups → reduced inhibitions.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy050',q:"What is the bystander effect? When are bystanders more vs. less likely to help?",a:"Responsibility is diffused in a group → no one acts. More bystanders = less likely each will help. Low-danger: some help. High-danger: bystanders react. Countered by direct requests: 'You in the blue shirt, call 911!'",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy051',q:"What is groupthink? List 6 symptoms.",a:"Group makes extreme/poor decisions valuing consensus over critical thinking. Symptoms: (1) Illusion of invulnerability (2) Collective rationalization (3) Illusion of morality (4) Self-censorship (5) Illusion of unanimity (6) Mindguards. Classic: Bay of Pigs, Challenger.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy052',q:"What is group polarization? Risky shift vs. choice shift?",a:"Groups make MORE extreme decisions than individuals. Risky shift = group makes riskier decision than individuals would. Choice shift = group makes more conservative choice. Both are examples of polarization toward the extreme.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'psy053',q:"What is the halo effect? Primacy vs. recency effect?",a:"Halo effect: overall impression of a person influences evaluation of specific traits. Primacy effect: first impression dominates (most powerful). Recency effect: most recent impression dominates. Primacy generally stronger for forming impressions.",topic:"Social Psychology",subject:"Psych & Soc"},
+
+// ---- PSYCH: PSYCHOLOGICAL DISORDERS ----
+{id:'psy054',q:"What are the diagnostic criteria for schizophrenia? Epidemiology?",a:"≥2 of: delusions, hallucinations, disorganized speech, disorganized behavior, negative symptoms. Present for ≥6 months. 0.7% of US population. Associated with ↓ brain tissue, ↓ cerebral cortex size, dopamine dysregulation.",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy055',q:"What is major depressive disorder? What is dysthymia?",a:"MDD: ≥1 major depressive episode (≥2 wks of depressed mood + anhedonia, changes in appetite/sleep/energy, suicidal ideation). Dysthymia: less severe, persistent depressive disorder (not as intense but more chronic).",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy056',q:"What distinguishes Bipolar I, Bipolar II, and Cyclothymia?",a:"Bipolar I: full mania episodes (+ possible MDD). Bipolar II: hypomania + MDD (hypo = less severe than mania). Cyclothymia: hypomania + dysthymia (milder version of Bipolar II). Catecholamine theory: ↑NE = mania; ↓serotonin + ↓NE = depression.",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy057',q:"What are the 3 clusters of personality disorders? Key examples of each?",a:"Cluster A (Odd/Eccentric — WEIRD): paranoid, schizoid, schizotypal. Cluster B (Dramatic/Emotional — WILD): antisocial, borderline, histrionic, narcissistic. Cluster C (Anxious/Fearful — WORRIED): avoidant, dependent, OCPD.",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy058',q:"What is PTSD? What are its 4 symptom clusters?",a:"Triggered by traumatic event. (1) Intrusion: flashbacks, nightmares. (2) Avoidance: of reminders. (3) Negative cognition/mood: hopelessness, guilt. (4) Arousal: hypervigilance, irritability, exaggerated startle. Can be treated with EMDR, CBT, SSRIs.",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy059',q:"What is OCD? How does ego-dystonic differ from ego-syntonic behavior?",a:"OCD: intrusive obsessions (persistent unwanted thoughts) + compulsions (repetitive acts to reduce anxiety). Ego-dystonic: behavior feels foreign/unwanted (OCD). Ego-syntonic: behavior consistent with self-image (personality disorders).",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy060',q:"What is dissociative identity disorder? Dissociative amnesia?",a:"DID: 2+ distinct personalities that don't integrate; very rare; often linked to childhood trauma. Dissociative amnesia: can't recall past experiences; may experience dissociative fugue (unexpected travel + identity confusion).",topic:"Psychological Disorders",subject:"Psych & Soc"},
+{id:'psy061',q:"What are the main anxiety disorders on the MCAT?",a:"GAD (generalized, disproportionate worry). Social anxiety disorder (anxiety in social situations). Agoraphobia (fear of places hard to escape). Specific phobia. Panic disorder (repeated panic attacks, fear of impending doom).",topic:"Psychological Disorders",subject:"Psych & Soc"},
+
+// ---- SOC: SOCIOLOGICAL THEORIES ----
+{id:'soc001',q:"What is functionalism? What is the difference between manifest and latent function?",a:"Functionalism: society's structures work together to create a cohesive whole. Manifest function = intended purpose (school → education). Latent function = unintended positive consequence (school → socialization, networking).",topic:"Sociological Theories",subject:"Psych & Soc"},
+{id:'soc002',q:"What is conflict theory? Who developed it? How does it view illness?",a:"Karl Marx. Power differentials create and maintain social order; the powerful oppress the weak. Illness = deviance because sick people can't fully participate in society/production.",topic:"Sociological Theories",subject:"Psych & Soc"},
+{id:'soc003',q:"What is symbolic interactionism? Social constructionism?",a:"Symbolic interactionism (Mead, Cooley): individuals interact through shared symbols, words, gestures; 'why do we salute the flag?' Social constructionism: social world is constructed by us — social reality is not objective.",topic:"Sociological Theories",subject:"Psych & Soc"},
+{id:'soc004',q:"What is rational choice theory? Exchange theory? Feminist theory?",a:"Rational choice: all choices made by weighing pros vs. cons; highest benefit:harm ratio chosen. Exchange theory: RCT in groups — reward/punishment drives behavior. Feminist theory: explains social inequalities based on gender.",topic:"Sociological Theories",subject:"Psych & Soc"},
+{id:'soc005',q:"What is the Gemeinschaft vs. Gesellschaft distinction (Max Weber)?",a:"Gemeinschaft = community (small, close-knit, personal relationships, shared values — like a village). Gesellschaft = society (large, impersonal, goal-oriented — like a corporation). Modern society is increasingly Gesellschaft.",topic:"Sociological Theories",subject:"Psych & Soc"},
+
+// ---- SOC: CULTURE & SOCIETY ----
+{id:'soc006',q:"What is ethnocentrism vs. cultural relativism?",a:"Ethnocentrism: judging other cultures as INFERIOR based on your own cultural standards. Cultural relativism: recognizing diverse cultures exist; none is objectively superior. MCAT: cultural relativism is the 'correct' sociological perspective.",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc007',q:"What is cultural assimilation vs. ethnic enclave vs. multiculturalism?",a:"Assimilation: individual adopts behaviors of a new culture. Ethnic enclave: neighborhood with high concentration of one ethnicity (cultural island within larger culture). Multiculturalism: society intentionally encourages diversity of many cultures.",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc008',q:"What is a subculture vs. a counterculture?",a:"Subculture: group within a larger culture that distinguishes itself (goths, vegans). Counterculture: subculture that actively opposes the dominant culture's norms and values (hippies, anti-establishment movements).",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc009',q:"What is socialization? Primary vs. secondary socialization?",a:"Socialization: how society transmits its norms and values to members. Primary: learn acceptable actions/attitudes as children (family). Secondary: learn behavior within smaller sections of larger society (school, work, peers). Anticipatory socialization = preparing for future roles.",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc010',q:"What are labeling theory, differential association theory, and strain theory of deviance?",a:"Labeling: labels given to people affect self-image and behavior. Differential Association: surrounded by pro-deviance norms → more likely to deviate. Strain: deviance = natural reaction to disconnect between goals and means (stealing medicine).",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc011',q:"What is ascribed vs. achieved status? What is master status?",a:"Ascribed: given at birth (race, sex, family wealth). Achieved: earned through effort (degree, job title). Master status: the status by which a person is most identified (pigeon-holing someone by their most prominent status).",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc012',q:"What are Weber's 6 characteristics of an ideal bureaucracy?",a:"(1) Specialization (division of labor). (2) Hierarchy. (3) Rules & Regulations. (4) Impersonality. (5) Technical competence. (6) Formal written communication. Iron rule of oligarchy: bureaucracies always shift to being ruled by an elite.",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc013',q:"What is social stratification? What are the 3 factors of prestige (Weber)?",a:"Hierarchical arrangement of people into categories in society. Weber's 3 factors: Power (ability to achieve goals despite resistance), Class (economic position), Prestige (social status/respect). Just-world phenomenon = supports existing stratification.",topic:"Culture & Society",subject:"Psych & Soc"},
+
+// ---- SOC: STRESS & HEALTH ----
+{id:'soc014',q:"What is cognitive appraisal of stress? Primary vs. secondary appraisal?",a:"Primary: initial evaluation — is this irrelevant, benign, or stressful? Secondary: if stressful, what damage has been done, what can be done, how can it be overcome? Global environment = fourth factor affecting stress.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc015',q:"What are the 4 types of stressors?",a:"(1) Significant life changes (marriage, moving). (2) Catastrophic events (natural disasters, combat). (3) Daily hassles (commute, bills). (4) Ambient environment (noise, pollution, overcrowding). Daily hassles are often underestimated.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc016',q:"What are the 3 phases of General Adaptation Syndrome (GAS)?",a:"(1) Alarm phase: physical stress response begins (↑cortisol, ↑epinephrine). (2) Resistance phase: continuous response maintained. (3) Exhaustion phase: body can't maintain sympathetic response → breakdown, illness.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc017',q:"What are the physiological effects of chronic cortisol elevation?",a:"↑ vascular disease, hypertension, coronary artery disease. Cortisol → ↑ glucagon → ↑ blood glucose → can exacerbate diabetes. ↓ reproductive capability. ↓ inflammation response. ↓ healing. Glucocorticoid receptors in frontal cortex + hippocampus: depression, anxiety, learned helplessness.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc018',q:"What are effective coping strategies for stress?",a:"Perceived control (most powerful — sense of control reduces stress). Optimism. Social support (marriage, friends, animals). Exercise (↑ neurogenesis, cerebrovascular health). Meditation. Religion/faith. Cognitive flexibility.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc019',q:"What are the 4 attachment styles (Ainsworth)? SAAD mnemonic?",a:"Secure: consistent caregiver → comfortable. Avoidant: caregiver unresponsive → no preference between stranger and caregiver. Ambivalent: inconsistent response → cries at departure, not comforted on return. Disorganized: no clear pattern (mix of avoidant + ambivalent). SAAD.",topic:"Stress & Health",subject:"Psych & Soc"},
+{id:'soc020',q:"What is altruism? What is the empathy-altruism hypothesis? Game theory outcomes?",a:"Altruism: helping others at personal expense. Empathy-altruism: help because you genuinely empathize. Game theory: Altruism (donor gives, recipient takes), Cooperation (both benefit), Spite (both lose), Selfishness (donor benefits, recipient loses).",topic:"Stress & Health",subject:"Psych & Soc"},
+
+// ---- SOC: SOCIAL INSTITUTIONS ----
+{id:'soc021',q:"What is social facilitation vs. the bystander effect in a medical context?",a:"Social facilitation: perform better on routine tasks with others watching (experienced surgeon). Bystander effect: in medical emergency with many bystanders, each assumes someone else will help → delayed aid. Solution: designate specific people.",topic:"Sociological Theories",subject:"Psych & Soc"},
+{id:'soc022',q:"What is role conflict vs. role strain vs. role exit?",a:"Role conflict: demands of two different roles clash (doctor + parent during emergency). Role strain: difficulty satisfying requirements of ONE role (being a good doctor AND good teacher simultaneously). Role exit: dropping one identity for another.",topic:"Culture & Society",subject:"Psych & Soc"},
+{id:'soc023',q:"What is the Social Cognitive Theory of attitude formation? Bobo doll experiment?",a:"Social Cognitive Theory (Bandura): people learn attitudes by observing others. Bobo doll: children who saw adults hitting the doll were more aggressive → observational learning. Basis for media violence concerns.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'soc024',q:"What is the ABC model of attitudes? What is cognitive dissonance?",a:"Affective (feelings/emotions toward object), Behavioral (actions taken), Cognitive (thoughts/beliefs). Cognitive dissonance: tension when behavior conflicts with attitude → must resolve by changing A, B, or C.",topic:"Social Psychology",subject:"Psych & Soc"},
+{id:'soc025',q:"What is upper motor neuron vs. lower motor neuron? What are UMN signs?",a:"LMN: spinal cord → muscle (flaccid paralysis if damaged). UMN: cortex → synapse on LMN (corticospinal tract). UMN damage signs: hyperreflexia (increased reflexes), hypertonia (muscle rigidity), spastic paralysis, Babinski sign.",topic:"Drugs & Neuroscience",subject:"Psych & Soc"},
+];
+
+// =========================================================
+// TOPIC CONFIG
+// =========================================================
+const TOPIC_COLORS = {
+  "Newton's Laws":"#3b82f6",
+  "Work & Energy":"#8b5cf6",
+  "Momentum":"#ec4899",
+  "Fluids & Pressure":"#06b6d4",
+  "Waves & Sound":"#f97316",
+  "Electricity & Circuits":"#eab308",
+  "Magnetism":"#a855f7",
+  "Optics & Light":"#22c55e",
+  "Thermodynamics":"#ef4444",
+  "Development":"#f59e0b",
+  "Identity & Self":"#10b981",
+  "Sensation & Perception":"#3b82f6",
+  "Sleep & Consciousness":"#6366f1",
+  "Cognition & Intelligence":"#14b8a6",
+  "Drugs & Neuroscience":"#ec4899",
+  "Social Psychology":"#f97316",
+  "Psychological Disorders":"#ef4444",
+  "Sociological Theories":"#8b5cf6",
+  "Culture & Society":"#22c55e",
+  "Stress & Health":"#06b6d4",
+};
+
+function getTopicColor(topic) {
+  return TOPIC_COLORS[topic] || "#64748b";
+}
+
+// =========================================================
+// SM-2 ALGORITHM
+// =========================================================
+function sm2(state, quality) {
+  // quality: 0=Missed, 3=Almost, 5=Got It
+  let {interval, repetitions, easeFactor} = state;
+
+  if (quality >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * easeFactor);
+
+    easeFactor += 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
+    if (easeFactor < 1.3) easeFactor = 1.3;
+    repetitions += 1;
+  } else {
+    repetitions = 0;
+    interval = 1;
+  }
+
+  const nextReview = Date.now() + interval * 86400000;
+  return {interval, repetitions, easeFactor, nextReview};
+}
+
+function defaultState() {
+  return {interval:1, repetitions:0, easeFactor:2.5, nextReview:Date.now()};
+}
+
+// =========================================================
+// PERSISTENCE
+// =========================================================
+const STORAGE_KEY = 'mcat_flash_v2';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {cardStates:{}, streak:0, lastStudyDate:'', totalSessions:0, totalReviewed:0};
+    return JSON.parse(raw);
+  } catch(e) { return {cardStates:{}, streak:0, lastStudyDate:'', totalSessions:0, totalReviewed:0}; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let DATA = loadData();
+
+function getCardState(id) {
+  return DATA.cardStates[id] || defaultState();
+}
+
+function setCardState(id, state) {
+  DATA.cardStates[id] = state;
+}
+
+function isDue(id) {
+  const s = getCardState(id);
+  return s.nextReview <= Date.now();
+}
+
+function isLearned(id) {
+  const s = getCardState(id);
+  return s.repetitions >= 2;
+}
+
+// =========================================================
+// STREAK LOGIC
+// =========================================================
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (DATA.lastStudyDate === today) return;
+
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (DATA.lastStudyDate === yesterday) {
+    DATA.streak = (DATA.streak || 0) + 1;
+  } else if (DATA.lastStudyDate !== today) {
+    DATA.streak = 1;
+  }
+  DATA.lastStudyDate = today;
+}
+
+// =========================================================
+// SESSION STATE
+// =========================================================
+let session = {
+  cards: [],
+  index: 0,
+  got: 0,
+  almost: 0,
+  miss: 0,
+  topic: 'All',
+  flipped: false,
+};
+
+function startDueSession() {
+  let due = CARDS.filter(c => isDue(c.id));
+  if (due.length === 0) due = CARDS; // fall back to all if nothing due
+  shuffle(due);
+  if (due.length > 30) due = due.slice(0, 30);
+  beginSession(due, 'Due Cards');
+}
+
+function startAllSession() {
+  const all = [...CARDS];
+  shuffle(all);
+  const cards = all.slice(0, 25);
+  beginSession(cards, 'Mixed Session');
+}
+
+function startTopicSession(topic, subject) {
+  let cards = CARDS.filter(c => c.topic === topic && c.subject === subject);
+  shuffle(cards);
+  if (cards.length > 30) cards = cards.slice(0, 30);
+  beginSession(cards, topic);
+}
+
+function beginSession(cards, label) {
+  session = {cards, index:0, got:0, almost:0, miss:0, topic:label, flipped:false};
+  document.getElementById('study-topic-label').textContent = label;
+  showScreen('study');
+  renderCard();
+  updateProgress();
+}
+
+function renderCard() {
+  const card = session.cards[session.index];
+  if (!card) { endSession(); return; }
+
+  const ci = document.getElementById('card-inner');
+  ci.classList.remove('flipped');
+  session.flipped = false;
+
+  document.getElementById('card-tag').textContent = card.subject + ' · ' + card.topic;
+  document.getElementById('card-tag').style.color = getTopicColor(card.topic);
+  document.getElementById('card-question').textContent = card.q;
+  document.getElementById('card-answer').textContent = card.a;
+  document.getElementById('card-counter').textContent = (session.index + 1) + '/' + session.cards.length;
+
+  // Reset grade area
+  document.getElementById('grade-area').style.display = 'none';
+  document.getElementById('card-area').style.pointerEvents = 'auto';
+}
+
+function flipCard() {
+  if (session.flipped) return;
+  session.flipped = true;
+  document.getElementById('card-inner').classList.add('flipped');
+
+  setTimeout(() => {
+    document.getElementById('grade-area').style.display = 'flex';
+    document.getElementById('card-area').style.pointerEvents = 'none';
+  }, 200);
+}
+
+function gradeCard(quality) {
+  const card = session.cards[session.index];
+  const oldState = getCardState(card.id);
+  const newState = sm2(oldState, quality);
+  setCardState(card.id, newState);
+
+  if (quality === 5) session.got++;
+  else if (quality === 3) session.almost++;
+  else session.miss++;
+
+  DATA.totalReviewed = (DATA.totalReviewed || 0) + 1;
+
+  updateProgress();
+  session.index++;
+
+  if (session.index >= session.cards.length) {
+    endSession();
+  } else {
+    renderCard();
+  }
+
+  saveData(DATA);
+}
+
+function updateProgress() {
+  const total = session.cards.length;
+  const done = session.index;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-got').textContent = '✓ ' + session.got;
+  document.getElementById('prog-almost').textContent = '~ ' + session.almost;
+  document.getElementById('prog-miss').textContent = '✗ ' + session.miss;
+}
+
+function endSession() {
+  updateStreak();
+  DATA.totalSessions = (DATA.totalSessions || 0) + 1;
+  saveData(DATA);
+
+  const total = session.cards.length;
+  const pct = total > 0 ? Math.round(session.got / total * 100) : 0;
+
+  let emoji = '😅';
+  let title = 'Keep going!';
+  if (pct >= 90) { emoji = '🔥'; title = 'Crushing it!'; }
+  else if (pct >= 70) { emoji = '💪'; title = 'Great session!'; }
+  else if (pct >= 50) { emoji = '📚'; title = 'Getting there!'; }
+
+  document.getElementById('results-emoji').textContent = emoji;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-sub').textContent = `${pct}% correct · ${total} cards · 🔥 ${DATA.streak}-day streak`;
+  document.getElementById('r-got').textContent = session.got;
+  document.getElementById('r-almost').textContent = session.almost;
+  document.getElementById('r-miss').textContent = session.miss;
+
+  showScreen('results');
+  refreshHomeStats();
+}
+
+function exitSession() {
+  if (confirm('Exit session? Progress will be saved.')) {
+    // Save any cards already graded
+    saveData(DATA);
+    showScreen('home');
+    refreshHomeStats();
+  }
+}
+
+// =========================================================
+// SCREEN MANAGEMENT
+// =========================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+
+  // Update nav active state
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navMap = {home:0, topics:1, stats:2};
+  const idx = navMap[name];
+  if (idx !== undefined) {
+    document.querySelectorAll('.nav-btn')[idx * 1].classList.add('active'); // rough approach
+  }
+
+  if (name === 'home') refreshHomeStats();
+  if (name === 'stats') refreshStats();
+  if (name === 'topics') renderTopicsScreen('all');
+}
+
+// =========================================================
+// HOME SCREEN
+// =========================================================
+function refreshHomeStats() {
+  const due = CARDS.filter(c => isDue(c.id)).length;
+  const learned = CARDS.filter(c => isLearned(c.id)).length;
+
+  document.getElementById('stat-due').textContent = due;
+  document.getElementById('stat-learned').textContent = learned;
+  document.getElementById('stat-total').textContent = CARDS.length;
+  document.getElementById('streak-count').textContent = DATA.streak || 0;
+
+  // Topic list on home screen (show Physics and Psych/Soc as groups)
+  renderHomeTopics();
+}
+
+function renderHomeTopics() {
+  const container = document.getElementById('topic-list');
+  const topics = getTopicList();
+
+  container.innerHTML = topics.map(t => {
+    const due = CARDS.filter(c => c.topic === t.topic && c.subject === t.subject && isDue(c.id)).length;
+    const total = CARDS.filter(c => c.topic === t.topic && c.subject === t.subject).length;
+    const color = getTopicColor(t.topic);
+    const isPhysics = t.subject === 'Physics';
+
+    return `<div class="topic-card" onclick="startTopicSession('${escHtml(t.topic)}', '${escHtml(t.subject)}')">
+      <div class="left">
+        <div class="topic-dot" style="background:${color}"></div>
+        <div>
+          <div class="topic-name">${escHtml(t.topic)}</div>
+          <div class="topic-sub" style="color:${isPhysics ? '#60a5fa':'#34d399'}">${t.subject}</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="topic-count">${due > 0 ? `<span style="color:var(--orange)">${due} due</span>` : `<span style="color:var(--text3)">0 due</span>`}</div>
+        <div style="font-size:11px;color:var(--text3)">${total} cards</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getTopicList() {
+  const seen = new Set();
+  const result = [];
+  CARDS.forEach(c => {
+    const key = c.subject + '|' + c.topic;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push({topic: c.topic, subject: c.subject});
+    }
+  });
+  return result;
+}
+
+// =========================================================
+// TOPICS SCREEN
+// =========================================================
+let currentSubjectFilter = 'all';
+
+function filterTopics(subject, btn) {
+  currentSubjectFilter = subject;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTopicsScreen(subject);
+}
+
+function renderTopicsScreen(subject) {
+  const container = document.getElementById('topics-full-list');
+  let topics = getTopicList();
+  if (subject !== 'all') {
+    topics = topics.filter(t => t.subject === subject);
+  }
+
+  container.innerHTML = topics.map(t => {
+    const cards = CARDS.filter(c => c.topic === t.topic && c.subject === t.subject);
+    const due = cards.filter(c => isDue(c.id)).length;
+    const learned = cards.filter(c => isLearned(c.id)).length;
+    const total = cards.length;
+    const pct = total > 0 ? Math.round(learned / total * 100) : 0;
+    const color = getTopicColor(t.topic);
+    const isPhysics = t.subject === 'Physics';
+
+    return `<div class="topic-card" onclick="startTopicSession('${escHtml(t.topic)}', '${escHtml(t.subject)}')">
+      <div class="left" style="flex:1">
+        <div class="topic-dot" style="background:${color}"></div>
+        <div style="flex:1">
+          <div class="topic-name">${escHtml(t.topic)}</div>
+          <div class="topic-sub" style="color:${isPhysics ? '#60a5fa':'#34d399'}">${t.subject}</div>
+          <div style="margin-top:6px;background:var(--surface2);border-radius:99px;height:4px;overflow:hidden">
+            <div style="height:100%;border-radius:99px;background:${color};width:${pct}%;transition:width .4s"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;margin-left:12px;flex-shrink:0">
+        ${due > 0 ? `<div style="font-size:13px;color:var(--orange);font-weight:700">${due} due</div>` : ''}
+        <div style="font-size:12px;color:var(--text3)">${pct}% done</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// =========================================================
+// STATS SCREEN
+// =========================================================
+function refreshStats() {
+  document.getElementById('s-streak').textContent = DATA.streak || 0;
+  document.getElementById('s-sessions').textContent = DATA.totalSessions || 0;
+  document.getElementById('s-reviewed').textContent = DATA.totalReviewed || 0;
+
+  renderTopicMastery();
+}
+
+function renderTopicMastery() {
+  const container = document.getElementById('topic-mastery-list');
+  const topics = getTopicList();
+
+  container.innerHTML = topics.map(t => {
+    const cards = CARDS.filter(c => c.topic === t.topic && c.subject === t.subject);
+    const learned = cards.filter(c => isLearned(c.id)).length;
+    const total = cards.length;
+    const pct = total > 0 ? Math.round(learned / total * 100) : 0;
+    const color = getTopicColor(t.topic);
+
+    return `<div class="topic-progress-row">
+      <div class="topic-progress-name" title="${t.topic}">${t.topic}</div>
+      <div class="topic-progress-bar-bg">
+        <div class="topic-progress-bar-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+      <div class="topic-progress-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function confirmReset() {
+  if (confirm('Reset ALL progress? This cannot be undone.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    DATA = loadData();
+    refreshHomeStats();
+    refreshStats();
+    alert('Progress reset!');
+  }
+}
+
+// =========================================================
+// UTILITIES
+// =========================================================
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function escHtml(s) {
+  return String(s).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// =========================================================
+// INIT
+// =========================================================
+document.addEventListener('DOMContentLoaded', () => {
+  refreshHomeStats();
+  renderTopicsScreen('all');
+});
+
+// Prevent double-tap zoom on mobile
+let lastTap = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTap < 300) e.preventDefault();
+  lastTap = now;
+}, {passive: false});
+</script>
+</body>
+</html>
